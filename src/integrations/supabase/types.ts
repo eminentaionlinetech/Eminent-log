@@ -23,6 +23,7 @@ export type Database = {
           position: number
           slug: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -61,6 +62,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           access_type?: Database["public"]["Enums"]["access_type"]
           category_id?: string | null
@@ -125,6 +127,7 @@ export type Database = {
           last_accessed_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           course_id: string
@@ -160,6 +163,7 @@ export type Database = {
           photo_url: string | null
           title: string | null
         }
+        ComputedFields: never
         Insert: {
           bio?: string | null
           created_at?: string
@@ -189,6 +193,7 @@ export type Database = {
           position_seconds: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed?: boolean
           completed_at?: string | null
@@ -234,6 +239,7 @@ export type Database = {
           position: number
           title: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           lesson_id: string
@@ -278,6 +284,7 @@ export type Database = {
           updated_at: string
           video_media_id: string | null
         }
+        ComputedFields: never
         Insert: {
           course_id: string
           created_at?: string
@@ -340,6 +347,7 @@ export type Database = {
           title: string
           uploaded_by: string | null
         }
+        ComputedFields: never
         Insert: {
           bucket: string
           created_at?: string
@@ -376,6 +384,7 @@ export type Database = {
           position: number
           title: string
         }
+        ComputedFields: never
         Insert: {
           course_id: string
           created_at?: string
@@ -414,6 +423,7 @@ export type Database = {
           user_id: string
           verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
           amount_kobo: number
           created_at?: string
@@ -460,6 +470,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           account_status?: string
           avatar_url?: string | null
@@ -484,17 +495,18 @@ export type Database = {
         Row: {
           key: string
           updated_at: string
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Update: {
           key?: string
           updated_at?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -509,6 +521,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           current_period_end?: string | null
@@ -537,6 +550,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -559,7 +573,7 @@ export type Database = {
         Returns: boolean
       }
       course_catalog_stats: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           all_durations_known: boolean
           course_id: string
@@ -589,7 +603,7 @@ export type Database = {
         }
         Returns: boolean
       }
-      my_account_status: { Args: never; Returns: string }
+      my_account_status: { Args: Record<PropertyKey, never>; Returns: string }
       record_lesson_progress: {
         Args: { _completed: boolean; _lesson_id: string; _position: number }
         Returns: Json
