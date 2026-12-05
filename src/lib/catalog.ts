@@ -1,84 +1,103 @@
-import { queryOptions } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import sampleCourseImage from "@/assets/hero-learner.jpg";
+
+export type CourseCategory = {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+};
 
 export type CourseCardData = {
   id: string;
   slug: string;
   title: string;
-  short_description: string | null;
-  description: string | null;
-  thumbnail_url: string | null;
-  access_type: "free" | "premium";
+  shortDescription: string;
+  description: string;
+  thumbnailUrl: string;
+  category: CourseCategory;
   featured: boolean;
-  published_at: string | null;
-  category: { id: string; name: string; slug: string } | null;
-  instructor: { id: string; name: string } | null;
-  module_count: number;
-  lesson_count: number;
-  total_seconds: number | null;
+  outline: string[];
 };
 
-export const categoriesQuery = queryOptions({
-  queryKey: ["categories"],
-  queryFn: async () => {
-    const { data, error } = await supabase.from("categories").select("*").order("position").order("name");
-    if (error) throw error;
-    return data;
+export const categories: CourseCategory[] = [
+  {
+    id: "website-design",
+    name: "Website Design",
+    slug: "website-design",
+    description: "Planning and building clear, professional websites.",
   },
-});
-
-export const publishedCoursesQuery = queryOptions({
-  queryKey: ["courses", "published"],
-  queryFn: async (): Promise<CourseCardData[]> => {
-    const [{ data, error }, { data: stats }] = await Promise.all([
-      supabase
-        .from("courses")
-        .select(
-          "id, slug, title, short_description, description, thumbnail_url, access_type, featured, published_at, category:categories(id,name,slug), instructor:instructors(id,name)",
-        )
-        .eq("status", "published")
-        .order("published_at", { ascending: false }),
-      supabase.rpc("course_catalog_stats"),
-    ]);
-    if (error) throw error;
-    const byId = new Map((stats ?? []).map((s) => [s.course_id, s]));
-    return (data ?? []).map((c) => {
-      const s = byId.get(c.id);
-      return {
-        ...(c as Omit<CourseCardData, "module_count" | "lesson_count" | "total_seconds">),
-        module_count: s?.module_count ?? 0,
-        lesson_count: s?.lesson_count ?? 0,
-        total_seconds: s && s.all_durations_known && s.lesson_count > 0 ? Number(s.total_seconds) : null,
-      };
-    });
+  {
+    id: "graphic-design",
+    name: "Graphic Design",
+    slug: "graphic-design",
+    description: "Visual communication, layouts, and creative tools.",
   },
-});
+  {
+    id: "online-business",
+    name: "Online Business",
+    slug: "online-business",
+    description: "Practical foundations for digital products and services.",
+  },
+  {
+    id: "ai-digital-skills",
+    name: "AI & Digital Skills",
+    slug: "ai-digital-skills",
+    description: "Digital skills for modern work and creative practice.",
+  },
+];
 
-export function formatDuration(seconds: number) {
-  const h = Math.floor(seconds / 3600);
-  const m = Math.round((seconds % 3600) / 60);
-  if (h > 0) return `${h}h ${m}m`;
-  if (m > 0) return `${m} min`;
-  return `${Math.round(seconds)}s`;
-}
+export const courses: CourseCardData[] = [
+  {
+    id: "mastering-website-design",
+    slug: "mastering-website-design",
+    title: "Mastering Website Design: From Beginner to Professional",
+    shortDescription: "A sample course entry about planning and creating professional websites.",
+    description:
+      "This example entry shows how a course overview and outline can appear. Replace this sample copy with accurate course information before publishing your own site.",
+    thumbnailUrl: sampleCourseImage,
+    category: categories[0]!,
+    featured: true,
+    outline: [
+      "Website Fundamentals",
+      "Understanding Domains, Hosting and Browsers",
+      "WordPress Fundamentals",
+      "Themes and Website Structure",
+      "Elementor Website Design",
+      "Professional Page Layout",
+      "Responsive Website Design",
+      "Plugins and Website Functionality",
+      "Content, Images and Media",
+      "Forms, SEO and Basic Security",
+      "Launching a Professional Website",
+      "Working With Clients and Monetising Website Design Skills",
+    ],
+  },
+  {
+    id: "canva-masterclass",
+    slug: "canva-masterclass",
+    title: "Canva Masterclass: Professional Graphic Design",
+    shortDescription: "A sample course entry for visual design and creative workflows.",
+    description:
+      "This example entry is provided to demonstrate the catalogue layout. Replace it with details about your own lessons, audience, and course materials.",
+    thumbnailUrl: sampleCourseImage,
+    category: categories[1]!,
+    featured: true,
+    outline: [],
+  },
+  {
+    id: "online-business-development-skills",
+    slug: "online-business-development-skills",
+    title: "Online Business Development Skills",
+    shortDescription: "A sample course entry for digital business topics.",
+    description:
+      "This example entry is provided to demonstrate a course detail page. Replace it with accurate information before using the site for your business.",
+    thumbnailUrl: sampleCourseImage,
+    category: categories[2]!,
+    featured: true,
+    outline: [],
+  },
+];
 
-export function slugify(s: string) {
-  return s
-    .toLowerCase()
-    .replace(/&/g, "and")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 80);
-}
-
-export function formatBytes(n: number | null | undefined) {
-  if (!n) return "";
-  const u = ["B", "KB", "MB", "GB"];
-  let i = 0;
-  let v = n;
-  while (v >= 1024 && i < u.length - 1) {
-    v /= 1024;
-    i++;
-  }
-  return `${v.toFixed(v < 10 && i > 0 ? 1 : 0)} ${u[i]}`;
+export function getCourseBySlug(slug: string): CourseCardData | undefined {
+  return courses.find((course) => course.slug === slug);
 }
